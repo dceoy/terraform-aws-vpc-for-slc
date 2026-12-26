@@ -2,7 +2,8 @@ resource "aws_instance" "server" {
   # checkov:skip=CKV_AWS_126:Detailed monitoring is intentionally disabled for the optional admin instance.
   # checkov:skip=CKV_AWS_135:EBS optimization is not required for the optional admin instance.
   # checkov:skip=CKV2_AWS_41:IAM role is attached through the launch template instance profile.
-  count = var.create_ec2_instance ? 1 : 0
+  count                         = var.create_ec2_instance ? 1 : 0
+  associate_public_ip_address   = false
   launch_template {
     id      = aws_launch_template.server.id
     version = "$Latest"
@@ -40,8 +41,9 @@ resource "aws_launch_template" "server" {
   instance_type = var.ec2_instance_type
   key_name      = length(aws_key_pair.ssh) > 0 ? aws_key_pair.ssh[0].key_name : null
   network_interfaces {
-    network_interface_id = aws_network_interface.server.id
-    device_index         = 0
+    network_interface_id      = aws_network_interface.server.id
+    device_index              = 0
+    associate_public_ip_address = false
   }
   iam_instance_profile {
     arn = aws_iam_instance_profile.server.arn
